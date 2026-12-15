@@ -106,40 +106,33 @@ POST https://api.polar.sh/v1/customer-portal/license-keys/deactivate
 
 ## Deploy to Cloudflare Pages
 
-1. Push this repository to GitHub (`sfaeer697/cleardesk-web`, `main`).
-2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**
-   → select `cleardesk-web`.
-3. Build settings:
+The live site runs from the Pages project **`getcleardesk`** and is deployed by
+**direct upload**, not the Git integration. A push to GitHub does not deploy it.
 
-   | Setting | Value |
-   |---|---|
-   | Framework preset | **None** |
-   | Build command | *(empty)* |
-   | Build output directory | `public` |
+```powershell
+npx wrangler pages deploy public --project-name getcleardesk --branch main
+```
 
-   `functions/` is picked up automatically from the repository root, and
-   `wrangler.toml` already records the output directory and compatibility date.
-4. **Settings → Variables and Secrets** (add to both Production and Preview):
+`functions/` is picked up from the repository root automatically, and
+`wrangler.toml` records the output directory and compatibility date.
 
-   | Variable | Value |
-   |---|---|
-   | `POLAR_ACCESS_TOKEN` | your OAT — click **Encrypt** so it is a secret |
-   | `POLAR_ORGANIZATION_ID` | organization UUID |
-   | `POLAR_PRODUCT_ID` | product UUID |
-   | `SITE_URL` | `https://getcleardesk.site` |
-   | `POLAR_ENVIRONMENT` | `production` (anything but `sandbox` uses `api.polar.sh`) |
+Secrets on the project (Production):
 
-5. **Deployments → Retry deployment** after changing a variable — Functions read
-   bindings at deploy time.
-6. **Custom domains → Set up a domain** → add `getcleardesk.site` and
-   `www.getcleardesk.site`. If the domain is registered with Cloudflare, the DNS
-   records are created for you; otherwise point the nameservers at Cloudflare.
-   HTTPS is automatic.
-7. **Email Routing** → add `support@getcleardesk.site` and forward it to your
-   real inbox. Cloudflare verifies the destination address by email.
+| Variable | Value |
+|---|---|
+| `POLAR_ACCESS_TOKEN` | your OAT — stored encrypted |
+| `POLAR_ORGANIZATION_ID` | organization UUID |
+| `POLAR_PRODUCT_ID` | product UUID |
+| `SITE_URL` | `https://getcleardesk.pages.dev` |
+| `POLAR_ENVIRONMENT` | `production` (anything but `sandbox` uses `api.polar.sh`) |
 
-Every `git push` to `main` redeploys automatically once the Pages project is
-connected.
+Change one with `npx wrangler pages secret put NAME --project-name getcleardesk`,
+then deploy again — Functions read bindings at deploy time.
+
+The free `pages.dev` host is the launch URL. A custom domain can be attached
+later under **Custom domains**; `pages.dev` keeps working, so links shipped
+inside the app do not break. Email Routing (for `support@your-domain`) needs a
+domain, so support currently points at the maker's inbox.
 
 ### If `/api/pricing` returns 503 or the page shows `live: false`
 
@@ -178,5 +171,5 @@ These are placeholders in the copy. Change any of them:
 * Prices $9 / $14 / $19 and the 5 / 20 seat counts (`lib/tiers.js` + `site.js` fallback)
 * "Use it on 2 computers" (must match the activation limit on the Polar licence-key benefit)
 * "14-day refund"
-* "Made in Karachi" in the footer
-* The support email (`support@getcleardesk.site`) if you use a different one
+* The support address is the maker's inbox for now (`index.html`, `thanks.html`,
+  `site.js`); swap it for `support@your-domain` when a domain exists
