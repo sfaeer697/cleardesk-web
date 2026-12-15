@@ -23,6 +23,7 @@ const CONFIG = {
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const isWindows = /Win/.test(navigator.platform || '') || /Windows/.test(navigator.userAgent || '');
 
 // ---------- OS-aware keys, downloads and screenshots ----------
 function applyOs(os) {
@@ -74,6 +75,9 @@ function setupDownloads() {
     win.classList.remove('primary');
     mac.parentElement.prepend(mac);
   }
+  // Pre-explain SmartScreen to Windows visitors only.
+  const note = $('[data-win-note]');
+  if (note) note.hidden = !isWindows;
 }
 
 // ---------- Motion ----------
