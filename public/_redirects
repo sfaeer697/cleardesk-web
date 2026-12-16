@@ -1,0 +1,4 @@
+# Temporary page from the social-card experiment: never serve it, even though
+# an older deployment's asset still resolves on the clean URL.
+/ogcard-preview      /  301
+/ogcard-preview.html /  301
